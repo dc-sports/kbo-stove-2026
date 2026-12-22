@@ -171,6 +171,45 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:var(--soft)}
 .ftb td.c{font-weight:900;color:var(--navy)}
 .ftb td small{display:block;font-size:10.5px;font-weight:600;color:var(--sub)}
 
+
+/* 투표 카드 */
+.vt{background:var(--card);border:1.5px solid var(--navy);border-radius:12px;margin:2px 0 12px;overflow:hidden}
+.vt-h{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+.vt-h .ic{flex:none;font-size:11px;font-weight:900;color:#1d2133;background:var(--gold);padding:1px 7px;border-radius:5px;letter-spacing:.3px}
+.vt-h .dd{margin-left:auto;flex:none;font-size:12px;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums}
+.vt-q{padding:5px 12px 0;font-size:15px;font-weight:900;letter-spacing:-.3px;word-break:keep-all}
+.vt-m{display:flex;align-items:center;gap:8px;padding:6px 12px 10px;font-size:12px;color:var(--sub);font-weight:700}
+.vt-m .lead1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt-m .lead1 b{color:var(--ink)}
+.vt-go{margin-left:auto;flex:none;background:var(--navy);color:#fff;font-size:12.5px;font-weight:800;padding:5px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:3px}
+.vt-go.ghost{background:var(--card);color:var(--navy);border:1px solid var(--line)}
+.vt-b{border-top:1px dashed var(--line);padding:10px 12px 12px;background:var(--soft)}
+.vt-ops{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vt-op{display:flex;align-items:center;gap:7px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 8px;min-width:0}
+.vt-op .no{flex:none;width:18px;height:18px;border-radius:50%;background:#eef0f6;color:var(--sub);font-size:10.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.vt-op .tx{min-width:0}
+.vt-op .tx b{display:block;font-size:13px;line-height:1.25}
+.vt-op .tx small{display:block;font-size:11px;color:var(--sub);line-height:1.3;word-break:keep-all}
+.vt-op[aria-pressed="true"]{border:2px solid var(--navy);padding:6px 7px;background:#eef1fb}
+.vt-op[aria-pressed="true"] .no{background:var(--navy);color:#fff}
+.vt-sub{display:block;width:100%;margin-top:9px;padding:9px;border-radius:10px;background:var(--navy);color:#fff;font-weight:900;font-size:14px}
+.vt-sub:disabled{background:#c3c8da;cursor:default}
+.vt-msg{margin-top:6px;font-size:12px;color:var(--out);font-weight:700;text-align:center}
+.vt-rs{display:flex;flex-direction:column;gap:7px}
+.vt-r{display:grid;grid-template-columns:18px 1fr auto;gap:4px 7px;align-items:center}
+.vt-r .rk{font-size:11.5px;font-weight:900;color:var(--sub);text-align:center}
+.vt-r .nm{font-size:13px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt-r .nm small{font-weight:700;color:var(--sub);font-size:11px;margin-left:4px}
+.vt-r .pc{font-size:12.5px;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums}
+.vt-r .br{grid-column:2/4;height:7px;border-radius:999px;background:#e6e8f1;overflow:hidden}
+.vt-r .br i{display:block;height:100%;background:#9aa4cf;border-radius:999px}
+.vt-r.lead .br i{background:var(--navy)}
+.vt-r.mine .nm::after{content:"내 선택";margin-left:5px;font-size:10px;font-weight:900;color:#fff;background:var(--gold-ink);padding:1px 5px;border-radius:4px;vertical-align:1px}
+.vt-ft{display:flex;gap:6px;margin-top:10px}
+.vt-ft button{flex:1;padding:7px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:12.5px;font-weight:800;color:var(--navy-l)}
+.vt-note{margin-top:7px;font-size:11px;color:var(--sub);text-align:center}
+@media (max-width:640px){.vt-q{font-size:14px}.vt-op .tx small{font-size:10.5px}}
+
 /* 하단 */
 .ft{flex:none;background:var(--card);border-top:1px solid var(--line);padding:8px 14px;font-size:12px;color:var(--sub);display:flex;align-items:center;gap:10px}
 .ft .msg{min-width:0;word-break:keep-all}
@@ -347,6 +386,97 @@ function renderTop(){
  box.innerHTML='<span class="k">NEXT</span><span class="m">'+esc(u.date)+' '+esc(u.text)+(rest?' <span>· '+esc(rest)+'</span>':'')+'</span><span class="cd">'+(dd===0?'오늘':'D-'+dd)+'</span>';
 }
 
+
+/* ---------- 투표 ---------- */
+const VOTE={
+ id:'stove2026',title:'2026 스토브리그 가장 놀라운 소식은?',
+ close:new Date('2026-12-31T23:59:59+09:00'),hideAfter:null,
+ api:'https://kbo-stove-vote.dc-sports.workers.dev',
+ sitekey:'0x4AAAAAAGb3wYJdImf2s7bz',
+ options:[
+  {k:1,team:'SSG',name:'구자욱',line:'삼성 → SSG · 8년 최대 308억'},
+  {k:2,team:'삼성',name:'원태인',line:'삼성 잔류 · 4년 최대 195억'},
+  {k:3,team:'KIA',name:'홍창기',line:'LG → KIA · 4년 100억'},
+  {k:4,team:'두산',name:'배정대',line:'KT → 두산 · 사인 앤드 트레이드'},
+  {k:5,team:'두산',name:'박동원',line:'LG → 두산 · 4년 최대 50억'},
+  {k:6,team:'키움',name:'김호령',line:'KIA → 키움 · 4년 55억'},
+  {k:7,team:'KIA',name:'김도영',line:'연봉 8억 · 6년 차 역대 최고'},
+  {k:8,team:'KT',name:'로렌젠',line:'KT 입단 · MLB 57승·노히터'}]};
+const DEMO=!VOTE.api||(window.__DC_LOCAL&&/[?&]vdemo\b/.test(location.search));
+let vs={open:false,all:false,pick:null,mine:null,res:null,busy:false,msg:'',token:'',err:false};
+let CID='';
+try{vs.mine=+localStorage.getItem('vote_'+VOTE.id)||null;CID=localStorage.getItem('vote_cid')||''}catch(e){}
+if(!/^[a-z0-9]{24}$/.test(CID)){const a=new Uint8Array(24);crypto.getRandomValues(a);CID=[...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');try{localStorage.setItem('vote_cid',CID)}catch(e){}}
+/* Turnstile: 카드 밖 고정 자리에 한 번만 그림(보이지 않음 모드) */
+let tsState='idle',tsId=null;
+function tsStart(){
+ if(DEMO){vs.token='demo';return}
+ if(tsState!=='idle')return;tsState='loading';
+ const box=document.createElement('div');box.id='tsbox';box.style.cssText='position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden';document.body.append(box);
+ window.__tsReady=()=>{try{tsId=turnstile.render('#tsbox',{sitekey:VOTE.sitekey,callback:t=>{vs.token=t;rerenderVote()},'expired-callback':()=>{vs.token='';try{turnstile.reset(tsId)}catch(e){}},'error-callback':()=>{vs.token='';vs.msg='봇 확인을 불러오지 못했어요. 잠시 후 다시 시도해 주세요';rerenderVote()}});tsState='ready'}catch(e){tsState='idle'}};
+ const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__tsReady';sc.async=true;
+ sc.onerror=()=>{tsState='idle';vs.msg='봇 확인을 불러오지 못했어요. 잠시 후 다시 시도해 주세요';rerenderVote()};document.head.append(sc);
+}
+function tsReset(){vs.token='';if(DEMO){vs.token='demo';return}try{turnstile.reset(tsId)}catch(e){}}
+const vClosed=()=>Date.now()>VOTE.close.getTime();
+function vDday(){const n=new Date();n.setHours(0,0,0,0);const c=new Date(VOTE.close);c.setHours(0,0,0,0);const d=Math.round((c-n)/864e5);return d<=0?'오늘 마감':'D-'+d}
+async function vLoad(){
+ if(DEMO){if(!vs.res)vs.res={total:1284,by:{1:402,2:96,3:318,4:171,5:58,6:63,7:121,8:55}};return}
+ try{const r=await fetch(VOTE.api+'/results');const j=await r.json();if(j&&j.ok){vs.res={total:j.total||0,by:j.by||{}};vs.err=false}}catch(e){vs.err=true}
+}
+function vRank(){const r=vs.res||{total:0,by:{}};return VOTE.options.map(o=>({...o,n:r.by[o.k]||0})).sort((a,b)=>b.n-a.n||a.k-b.k)}
+function vResults(lim){
+ const t=(vs.res&&vs.res.total)||0,rk=vRank(),top=rk[0]?rk[0].n:0;
+ return '<div class="vt-rs">'+rk.slice(0,lim||rk.length).map((o,i)=>{const pc=t?Math.round(o.n/t*1000)/10:0;
+  return '<div class="vt-r'+(i===0&&o.n?' lead':'')+(vs.mine===o.k?' mine':'')+'"><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(o.name)+'<small>'+esc(o.line)+'</small></span><span class="pc">'+pc+'%</span><span></span><span class="br"><i style="width:'+(top?o.n/top*100:0)+'%"></i></span></div>'}).join('')+'</div>';
+}
+function voteCard(){
+ const closed=vClosed();
+ if(VOTE.hideAfter&&Date.now()>VOTE.hideAfter.getTime())return null;
+ const w=el('div','vt');
+ const t=(vs.res&&vs.res.total)||0,lead=vRank()[0];
+ const head='<div class="vt-h"><span class="ic">'+(closed?'투표 결과':'투표')+'</span><span class="dd">'+(closed?'마감':vDday())+'</span></div><div class="vt-q">'+esc(VOTE.title)+'</div>';
+ let meta='',body='';
+ if(closed){
+  meta='<div class="vt-m"><span class="lead1">참여 <b>'+t.toLocaleString()+'</b>명 · 1위 <b>'+esc(lead.name)+'</b></span></div>';
+  body='<div class="vt-b">'+vResults(vs.all?0:3)+'<div class="vt-ft"><button type="button" data-a="all">'+(vs.all?'접기 ▴':'전체 결과 보기 ▾')+'</button></div></div>';
+ }else if(vs.mine&&!vs.open){
+  meta='<div class="vt-m"><span class="lead1">참여 <b>'+t.toLocaleString()+'</b>명 · 내 선택 <b>'+esc(VOTE.options.find(o=>o.k===vs.mine).name)+'</b></span></div>';
+  body='<div class="vt-b">'+vResults(vs.all?0:3)+'<div class="vt-ft"><button type="button" data-a="all">'+(vs.all?'접기 ▴':'전체 결과 보기 ▾')+'</button><button type="button" data-a="re">다시 고르기</button></div><p class="vt-note">12/31 23:59 마감 · 마감 전까지 바꿀 수 있어요</p></div>';
+ }else if(!vs.open){
+  meta='<div class="vt-m"><span class="lead1">참여 <b>'+t.toLocaleString()+'</b>명 · 후보 8개</span><button class="vt-go" type="button" data-a="open">투표하기 ▾</button></div>';
+ }else{
+  meta='<div class="vt-m"><span class="lead1">하나를 골라 주세요</span><button class="vt-go ghost" type="button" data-a="close">접기 ▴</button></div>';
+  body='<div class="vt-b"><div class="vt-ops">'+VOTE.options.map(o=>'<button class="vt-op" type="button" data-k="'+o.k+'" aria-pressed="'+(vs.pick===o.k)+'"><span class="no">'+o.k+'</span>'+emb(o.team)+'<span class="tx"><b>'+esc(o.name)+'</b><small>'+esc(o.line)+'</small></span></button>').join('')+'</div>'+
+   '<button class="vt-sub" type="button" data-a="send"'+(vs.pick&&vs.token&&!vs.busy?'':' disabled')+'>'+(vs.busy?'보내는 중…':!vs.token?'봇 확인 중…':vs.mine?'이걸로 바꾸기':'투표하기')+'</button>'+(vs.msg?'<p class="vt-msg">'+esc(vs.msg)+'</p>':'')+'</div>';
+ }
+ w.innerHTML=head+meta+body;
+ w.onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a,k=+b.dataset.k;
+  if(k){vs.pick=k;vs.msg='';return rerenderVote()}
+  if(a==='open'||a==='re'){vs.open=true;vs.pick=vs.mine;vs.all=false;vs.msg='';tsStart();vLoad();return rerenderVote()}
+  if(a==='close'){vs.open=false;return rerenderVote()}
+  if(a==='all'){vs.all=!vs.all;return rerenderVote()}
+  if(a==='send')return vSend();
+ };
+ return w;
+}
+async function vSend(){
+ if(!vs.pick||vs.busy)return;vs.busy=true;vs.msg='';rerenderVote();
+ if(DEMO){await new Promise(r=>setTimeout(r,400));const r=vs.res;if(vs.mine){r.by[vs.mine]--;}else r.total++;r.by[vs.pick]=(r.by[vs.pick]||0)+1;vs.mine=vs.pick}
+ else{
+  const ERR={captcha:'봇 확인에 실패했어요. 잠시 후 다시 눌러 주세요',limit:'짧은 시간에 투표가 많아요. 잠시 후 다시 시도해 주세요',closed:'투표가 마감됐어요',origin:'이 화면에서는 투표할 수 없어요',pick:'후보를 다시 골라 주세요'};
+  try{const r=await fetch(VOTE.api+'/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cid:CID,pick:vs.pick,token:vs.token})});
+   const j=await r.json().catch(()=>({}));
+   if(!j.ok){vs.msg=ERR[j.error]||'투표를 보내지 못했어요. 잠시 후 다시 시도해 주세요';vs.busy=false;tsReset();return rerenderVote()}
+   vs.mine=vs.pick;if(j.results)vs.res={total:j.results.total||0,by:j.results.by||{}};
+  }catch(e){vs.msg='연결이 불안정해요. 잠시 후 다시 시도해 주세요';vs.busy=false;tsReset();return rerenderVote()}
+  tsReset();
+ }
+ try{localStorage.setItem('vote_'+VOTE.id,vs.mine)}catch(e){}
+ vs.busy=false;vs.open=false;vs.all=false;rerenderVote();scrollToEl(panel.querySelector('.vt'));
+}
+function rerenderVote(){const old=panel.querySelector('.vt');if(!old)return;const n=voteCard();if(n)old.replaceWith(n);else old.remove();updScroll()}
+
 /* ---------- 탭 1: 최근 소식 ---------- */
 const MOB=window.matchMedia('(max-width:640px)').matches;
 const LIM0=MOB?8:15,LIMSTEP=MOB?10:20;
@@ -368,6 +498,7 @@ function viewFeed(){
  sb.append(c);f.append(sb);
  const p=el('div','pin');p.style.paddingTop='4px';
  if(OPS)p.append(opsBox());
+ if(cat==='전체'){const vc=voteCard();if(vc)p.append(vc)}
  const rows=EV.filter(e=>cat==='전체'||e.cat===cat);
  if(!rows.length){const e=el('div','empty');const i=el('img');i.src=MANDU;i.alt='';e.append(i,el('span',null,'아직 공식 발표가 없어요'));p.append(e)}
  const by=[];rows.slice(0,limit).forEach(e=>{const g=by[by.length-1];if(g&&g.d===e.date)g.l.push(e);else by.push({d:e.date,l:[e]})});
@@ -495,7 +626,7 @@ function show(v){
 }
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.v==='team'&&view!=='team')team=null;show(t.dataset.v)});
 
-if(window.__DC_OK){renderTop();show('feed')}
+if(window.__DC_OK){renderTop();show('feed');vLoad().then(rerenderVote)}
 </script>
 </body>
 </html>
