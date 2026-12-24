@@ -225,6 +225,7 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:var(--soft)}
 @media (max-width:640px){.vt-q{font-size:14px}.vt-op .tx small{font-size:10.5px}}
 
 /* 하단 */
+@media (max-width:640px){.ft .mv{margin-left:auto}}.mv{flex:none;display:flex;gap:6px}.mv button{font:inherit;font-size:12.5px;font-weight:800;color:var(--navy);background:#eef0fb;border:0;border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 .ft{flex:none;background:var(--card);border-top:1px solid var(--line);padding:8px 14px;font-size:12px;color:var(--sub);display:flex;align-items:center;gap:10px}
 .ft .msg{min-width:0;word-break:keep-all}
 .ft .msg b{color:var(--navy)}
@@ -298,7 +299,7 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:var(--soft)}
   </div>
  </div>
  <div class="pw" id="pw"><div class="panel" id="panel" role="tabpanel"></div><button class="hint" id="hint" type="button">아래로 더 보기 ▾</button><button class="totop" id="totop" type="button" hidden>▲ 맨 위로</button></div>
- <div class="ft"><span class="msg">새 발표가 나오면 <b>이 갤러리 게시물</b>로 바로 업데이트돼요</span><span class="asof" id="asof"></span></div>
+ <div class="ft"><span class="msg">새 발표는 <b>이 게시물</b>에 바로 반영돼요</span><span class="asof" id="asof"></span><span class="mv"><button type="button" data-mv="0" aria-label="글 제목으로 이동">▲ 제목</button><button type="button" data-mv="1" aria-label="댓글로 이동">댓글 ▼</button></span></div>
 </div>
 
 <script>
@@ -698,6 +699,9 @@ function opsBox(){const b=el('div','ops','<b>운영용 · 게시글 본문 텍�
  c.onclick=async()=>{try{await navigator.clipboard.writeText(t.value);msg.textContent='복사했어요'}catch(e){t.select();msg.textContent='Ctrl+C로 복사해 주세요'}};
  bt.append(msg,c);b.append(t,bt);return b}
 
+/* 게시글 제목·댓글로 이동: iframe의 맨 위/맨 아래 지점을 화면에 맞추면 바깥 디시 페이지가 함께 움직임 */
+document.querySelectorAll('[data-mv]').forEach(b=>{const dn=b.dataset.mv==='1',m=document.createElement('i');m.style.cssText='position:fixed;left:0;width:1px;height:1px;pointer-events:none;'+(dn?'bottom:0':'top:0');document.body.append(m);
+ b.onclick=()=>m.scrollIntoView({block:dn?'start':'end',inline:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 /* ---------- 스크롤 안내 ---------- */
 const pw=$('#pw'),hint=$('#hint'),totop=$('#totop');
 function updScroll(){const rest=panel.scrollHeight-panel.scrollTop-panel.clientHeight;
