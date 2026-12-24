@@ -114,6 +114,8 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6
 .gate a{margin-top:14px;display:inline-block;background:var(--navy);color:#fff;font-weight:800;padding:9px 18px;border-radius:999px}
 .hint{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;background:var(--navy);color:#fff;font:inherit;font-size:12.5px;font-weight:800;padding:6px 14px;border:1px solid rgba(255,255,255,.35);border-radius:999px;box-shadow:0 2px 8px rgba(29,33,51,.25);white-space:nowrap;cursor:pointer}
 .ft{display:flex;align-items:center;gap:10px}.mv{margin-left:auto;flex:none;display:flex;gap:6px}.mv button{font:inherit;font-size:12.5px;font-weight:800;color:var(--navy);background:#eef0fb;border:0;border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.nomv .mv{display:none}
+@media (max-width:760px) and (pointer:coarse){.mv{display:none}}
 html.fit{overflow:hidden}
 .blocked .hint{display:none}
 .blocked .app{display:none}.blocked .gate{display:flex}
@@ -423,6 +425,8 @@ draw(fromStove(SNAP.D,SNAP.V));
 /* 스크롤: 내용이 iframe 높이에 다 들어오면 안쪽 스크롤을 없애 디시 페이지가 바로 움직이게 하고,
    iframe이 낮아서 잘릴 때만 안쪽 스크롤과 '아래로 더 보기' 버튼을 켭니다. (40px 이하 차이는 하단 안내줄만 가려지므로 무시) */
 /* 게시글 제목·댓글로 이동: iframe의 맨 위/맨 아래 지점을 화면에 맞추면 바깥 디시 페이지가 함께 움직임 */
+/* 크롬 계열에서만 동작 확인됨. 사파리 등에서는 바깥 페이지를 움직일 수 없어 버튼을 숨김 */
+if(!/Chrom(e|ium)\//.test(navigator.userAgent))document.documentElement.classList.add('nomv');
 document.querySelectorAll('[data-mv]').forEach(b=>{const dn=b.dataset.mv==='1',m=document.createElement('i');m.style.cssText='position:fixed;left:0;width:1px;height:1px;pointer-events:none;'+(dn?'bottom:0':'top:0');document.body.append(m);
  b.onclick=()=>m.scrollIntoView({block:dn?'start':'end',inline:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 const root=document.documentElement;
