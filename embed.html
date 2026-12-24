@@ -202,7 +202,7 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:var(--soft)}
 .vt-op{display:flex;align-items:center;gap:7px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 8px;min-width:0}
 .vt-op .no{flex:none;width:18px;height:18px;border-radius:50%;background:#eef0f6;color:var(--sub);font-size:10.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
 .vt-op .tx{min-width:0}
-.vt-op .tx b{display:block;font-size:13px;line-height:1.25}
+.vt-op .tx b{display:block;word-break:keep-all;font-size:13px;line-height:1.25}
 .vt-op .tx small{display:block;font-size:11px;color:var(--sub);line-height:1.3;word-break:keep-all}
 .vt-op[aria-pressed="true"]{border:2px solid var(--navy);padding:6px 7px;background:#eef1fb}
 .vt-op[aria-pressed="true"] .no{background:var(--navy);color:#fff}
@@ -444,7 +444,7 @@ function renderTop(){
 /* ---------- 투표 ---------- */
 const VOTE={
  id:'stove2026',title:'2026 스토브리그 가장 놀라운 소식은?',
- close:new Date('2026-12-31T23:59:59+09:00'),hideAfter:null,
+ close:new Date('2026-12-31T23:59:59+09:00'),hideAfter:null,closeText:'12/31 23:59',demo:{total:344,by:{1:279,2:5,3:7,4:1,5:13,6:20,8:19}},
  api:'https://kbo-stove-vote.dc-sports.workers.dev',
  sitekey:'0x4AAAAAAGb3wYJdImf2s7bz',
  options:[
@@ -456,7 +456,29 @@ const VOTE={
   {k:6,team:'키움',name:'김호령',line:'KIA → 키움 · 4년 55억'},
   {k:7,team:'KIA',name:'김도영',line:'연봉 8억 · 6년 차 역대 최고'},
   {k:8,team:'KT',name:'로렌젠',line:'KT 입단 · MLB 57승·노히터'}]};
-const DEMO=!VOTE.api||(window.__DC_LOCAL&&/[?&]vdemo\b/.test(location.search));
+/* 올해의 뉴스 투표. api 주소가 비어 있으면 화면에 나오지 않습니다. 후보 번호(k)는 투표 시작 후 바꾸지 마세요. */
+const VOTE2={
+ id:'news2026',title:'2026 야구, 가장 기억에 남는 뉴스는?',
+ close:new Date('2027-01-03T23:59:59+09:00'),hideAfter:null,closeText:'1/3 23:59',demo:{total:0,by:{}},
+ api:'https://kbo-stove-vote.dc-sports.workers.dev/news2026',
+ sitekey:VOTE.sitekey,
+ options:[
+  {k:1,name:'삼성, 12년 만의 우승',line:'통산 9번째 한국시리즈 우승'},
+  {k:2,name:'김도영, 첫 홈런왕에 MVP',line:'45홈런 · 2년 만에 다시 MVP'},
+  {k:3,name:'레이예스, 211안타 신기록',line:'한 시즌 최다 안타'},
+  {k:4,name:'역대 최다 1277만 관중',line:'2년 연속 1200만 명 돌파'},
+  {k:5,name:'폭염으로 프로야구 첫 중단',line:'8월 5~9일 25경기 취소'},
+  {k:6,name:'300억 계약 시대',line:'노시환 · 구자욱 · 김주원'},
+  {k:7,name:'잠실야구장 마지막 시즌',line:'10월 20일 준플레이오프가 마지막 경기'},
+  {k:8,name:'선수 일탈과 징계',line:'도박장 출입, 음주운전 등'}]};
+let tsQ=[],tsOn=0;
+function tsLoad(ok,bad){if(window.turnstile&&tsOn===2)return ok();tsQ.push([ok,bad]);if(tsOn)return;tsOn=1;
+ window.__tsReady=()=>{tsOn=2;tsQ.splice(0).forEach(q=>q[0]())};
+ const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__tsReady';sc.async=true;
+ sc.onerror=()=>{tsOn=0;tsQ.splice(0).forEach(q=>q[1]())};document.head.append(sc)}
+function mkVote(VOTE){
+const sel='.vt[data-v="'+VOTE.id+'"]';
+const DEMO=(window.__DC_LOCAL&&/[?&]vdemo\b/.test(location.search));
 let vs={open:false,all:false,pick:null,mine:null,res:null,busy:false,msg:'',token:'',err:false};
 let CID='';
 try{vs.mine=+localStorage.getItem('vote_'+VOTE.id)||null;CID=localStorage.getItem('vote_cid')||''}catch(e){}
@@ -466,16 +488,15 @@ let tsState='idle',tsId=null;
 function tsStart(){
  if(DEMO){vs.token='demo';return}
  if(tsState!=='idle')return;tsState='loading';
- const box=document.createElement('div');box.id='tsbox';box.style.cssText='position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden';document.body.append(box);
- window.__tsReady=()=>{try{tsId=turnstile.render('#tsbox',{sitekey:VOTE.sitekey,callback:t=>{vs.token=t;rerenderVote()},'expired-callback':()=>{vs.token='';try{turnstile.reset(tsId)}catch(e){}},'error-callback':()=>{vs.token='';vs.msg='봇 확인을 불러오지 못했어요. 잠시 후 다시 시도해 주세요';rerenderVote()}});tsState='ready'}catch(e){tsState='idle'}};
- const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__tsReady';sc.async=true;
- sc.onerror=()=>{tsState='idle';vs.msg='봇 확인을 불러오지 못했어요. 잠시 후 다시 시도해 주세요';rerenderVote()};document.head.append(sc);
+ const box=document.createElement('div');box.id='tsbox-'+VOTE.id;box.style.cssText='position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden';document.body.append(box);
+ const ready=()=>{try{tsId=turnstile.render('#tsbox-'+VOTE.id,{sitekey:VOTE.sitekey,callback:t=>{vs.token=t;rerenderVote()},'expired-callback':()=>{vs.token='';try{turnstile.reset(tsId)}catch(e){}},'error-callback':()=>{vs.token='';vs.msg='봇 확인을 불러오지 못했어요. 잠시 후 다시 시도해 주세요';rerenderVote()}});tsState='ready'}catch(e){tsState='idle'}};
+ tsLoad(ready,()=>{tsState='idle';vs.msg='봇 확인을 불러오지 못했어요. 잠시 후 다시 시도해 주세요';rerenderVote()});
 }
 function tsReset(){vs.token='';if(DEMO){vs.token='demo';return}try{turnstile.reset(tsId)}catch(e){}}
 const vClosed=()=>Date.now()>VOTE.close.getTime();
 function vDday(){const n=new Date();n.setHours(0,0,0,0);const c=new Date(VOTE.close);c.setHours(0,0,0,0);const d=Math.round((c-n)/864e5);return d<=0?'오늘 마감':'D-'+d}
 async function vLoad(){
- if(DEMO){if(!vs.res)vs.res={total:1284,by:{1:402,2:96,3:318,4:171,5:58,6:63,7:121,8:55}};return}
+ if(DEMO){if(!vs.res)vs.res=JSON.parse(JSON.stringify(VOTE.demo));return}
  try{const r=await fetch(VOTE.api+'/results');const j=await r.json();if(j&&j.ok){vs.res={total:j.total||0,by:j.by||{}};vs.err=false}}catch(e){vs.err=true}
 }
 function vRank(){const r=vs.res||{total:0,by:{}};return VOTE.options.map(o=>({...o,n:r.by[o.k]||0})).sort((a,b)=>b.n-a.n||a.k-b.k)}
@@ -487,7 +508,7 @@ function vResults(lim){
 function voteCard(){
  const closed=vClosed();
  if(VOTE.hideAfter&&Date.now()>VOTE.hideAfter.getTime())return null;
- const w=el('div','vt');
+ const w=el('div','vt');w.dataset.v=VOTE.id;
  const t=(vs.res&&vs.res.total)||0,lead=vRank()[0];
  const head='<div class="vt-h"><span class="ic">'+(closed?'투표 결과':'투표')+'</span><span class="dd">'+(closed?'마감':vDday())+'</span></div><div class="vt-q">'+esc(VOTE.title)+'</div>';
  let meta='',body='';
@@ -496,12 +517,12 @@ function voteCard(){
   body='<div class="vt-b">'+vResults(vs.all?0:3)+'<div class="vt-ft"><button type="button" data-a="all">'+(vs.all?'접기 ▴':'전체 결과 보기 ▾')+'</button></div></div>';
  }else if(vs.mine&&!vs.open){
   meta='<div class="vt-m"><span class="lead1">참여 <b>'+t.toLocaleString()+'</b>명 · 내 선택 <b>'+esc(VOTE.options.find(o=>o.k===vs.mine).name)+'</b></span></div>';
-  body='<div class="vt-b">'+vResults(vs.all?0:3)+'<div class="vt-ft"><button type="button" data-a="all">'+(vs.all?'접기 ▴':'전체 결과 보기 ▾')+'</button><button type="button" data-a="re">다시 고르기</button></div><p class="vt-note">12/31 23:59 마감 · 마감 전까지 바꿀 수 있어요</p></div>';
+  body='<div class="vt-b">'+vResults(vs.all?0:3)+'<div class="vt-ft"><button type="button" data-a="all">'+(vs.all?'접기 ▴':'전체 결과 보기 ▾')+'</button><button type="button" data-a="re">다시 고르기</button></div><p class="vt-note">'+VOTE.closeText+' 마감 · 마감 전까지 바꿀 수 있어요</p></div>';
  }else if(!vs.open){
-  meta='<div class="vt-m"><span class="lead1">참여 <b>'+t.toLocaleString()+'</b>명 · 후보 8개</span><button class="vt-go" type="button" data-a="open">투표하기 ▾</button></div>';
+  meta='<div class="vt-m"><span class="lead1">참여 <b>'+t.toLocaleString()+'</b>명 · 후보 '+VOTE.options.length+'개</span><button class="vt-go" type="button" data-a="open">투표하기 ▾</button></div>';
  }else{
   meta='<div class="vt-m"><span class="lead1">하나를 골라 주세요</span><button class="vt-go ghost" type="button" data-a="close">접기 ▴</button></div>';
-  body='<div class="vt-b"><div class="vt-ops">'+VOTE.options.map(o=>'<button class="vt-op" type="button" data-k="'+o.k+'" aria-pressed="'+(vs.pick===o.k)+'"><span class="no">'+o.k+'</span>'+emb(o.team)+'<span class="tx"><b>'+esc(o.name)+'</b><small>'+esc(o.line)+'</small></span></button>').join('')+'</div>'+
+  body='<div class="vt-b"><div class="vt-ops">'+VOTE.options.map(o=>'<button class="vt-op" type="button" data-k="'+o.k+'" aria-pressed="'+(vs.pick===o.k)+'"><span class="no">'+o.k+'</span>'+(o.team?emb(o.team):'')+'<span class="tx"><b>'+esc(o.name)+'</b><small>'+esc(o.line)+'</small></span></button>').join('')+'</div>'+
    '<button class="vt-sub" type="button" data-a="send"'+(vs.pick&&vs.token&&!vs.busy?'':' disabled')+'>'+(vs.busy?'보내는 중…':!vs.token?'봇 확인 중…':vs.mine?'이걸로 바꾸기':'투표하기')+'</button>'+(vs.msg?'<p class="vt-msg">'+esc(vs.msg)+'</p>':'')+'</div>';
  }
  w.innerHTML=head+meta+body;
@@ -527,9 +548,13 @@ async function vSend(){
   tsReset();
  }
  try{localStorage.setItem('vote_'+VOTE.id,vs.mine)}catch(e){}
- vs.busy=false;vs.open=false;vs.all=false;rerenderVote();scrollToEl(panel.querySelector('.vt'));
+ vs.busy=false;vs.open=false;vs.all=false;rerenderVote();scrollToEl(panel.querySelector(sel));
 }
-function rerenderVote(){const old=panel.querySelector('.vt');if(!old)return;const n=voteCard();if(n)old.replaceWith(n);else old.remove();updScroll()}
+function rerenderVote(){const old=panel.querySelector(sel);if(!old)return;const n=voteCard();if(n)old.replaceWith(n);else old.remove();updScroll()}
+
+return {on:!!VOTE.api||DEMO,card:voteCard,load:()=>vLoad().then(rerenderVote)};
+}
+const VOTES=[VOTE,VOTE2].map(mkVote).filter(v=>v.on);
 
 /* ---------- 탭 1: 최근 소식 ---------- */
 const MOB=window.matchMedia('(max-width:640px)').matches;
@@ -552,7 +577,7 @@ function viewFeed(){
  sb.append(c);f.append(sb);
  const p=el('div','pin');p.style.paddingTop='4px';
  if(OPS)p.append(opsBox());
- if(cat==='전체'){const vc=voteCard();if(vc)p.append(vc)}
+ if(cat==='전체')VOTES.forEach(v=>{const vc=v.card();if(vc)p.append(vc)});
  const rows=EV.filter(e=>cat==='전체'||e.cat===cat);
  if(!rows.length){const e=el('div','empty');const i=el('img');i.src=MANDU;i.alt='';e.append(i,el('span',null,'아직 공식 발표가 없어요'));p.append(e)}
  const by=[];rows.slice(0,limit).forEach(e=>{const g=by[by.length-1];if(g&&g.d===e.date)g.l.push(e);else by.push({d:e.date,l:[e]})});
@@ -695,7 +720,7 @@ function show(v){
 }
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.v==='team'&&view!=='team')team=null;show(t.dataset.v)});
 
-if(window.__DC_OK){renderTop();show('feed');vLoad().then(rerenderVote)}
+if(window.__DC_OK){renderTop();show('feed');VOTES.forEach(v=>v.load())}
 </script>
 </body>
 </html>
